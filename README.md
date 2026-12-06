@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="WrenPdf — Minimalist Chrome Extension for Scribd & Studocu PDF Export" width="100%" />
+<img src="assets/banner.svg" alt="WrenPdf banner" width="100%" />
 
 <br /><br />
 
@@ -11,55 +11,47 @@
 
 <br />
 
-**[Download v1.0.0](https://github.com/PhoPhuc/WrenPdf/releases/latest)** &nbsp;&middot;&nbsp; [Quick Start](#quick-start) &nbsp;&middot;&nbsp; [Architecture](#architecture) &nbsp;&middot;&nbsp; [Permissions](#permissions-transparency) &nbsp;&middot;&nbsp; [Tiếng Việt](#tiếng-việt)
+[Download v1.0.0](https://github.com/PhoPhuc/WrenPdf/releases/latest) &nbsp;|&nbsp; [Quick start](#quick-start) &nbsp;|&nbsp; [How it works](#how-it-works) &nbsp;|&nbsp; [Permissions](#permissions) &nbsp;|&nbsp; [Tiếng Việt](#tiếng-việt)
 
 </div>
 
----
-
 ## Overview
 
-**WrenPdf** is an open-source, Manifest V3 browser extension for exporting documents to PDF and cleanly resetting site sessions on **Scribd** and **Studocu**.
+WrenPdf is a Chrome Manifest V3 extension for exporting Scribd and Studocu documents to PDF and resetting site sessions. Everything runs locally inside your browser with no external server, no account, and no tracking.
 
-Built as a unified, zero-bloat alternative to scattered browser scripts and ad-heavy online converters, WrenPdf runs **100% locally in your browser**—no external servers, no telemetry, and no account required.
+On Scribd (including embedded previews under `scribd.com/embeds/*/content`), it builds PDFs in the background using an Offscreen Document so you do not have to scroll through the page. It also decodes custom glyph fonts when available to keep text selectable, supports queueing multiple documents, and keeps a browser print mode as a fallback.
 
-- **Direct Scribd PDF Reconstruction:** Assembles full Scribd documents and embedded previews (`scribd.com/embeds/*/content`) in a hidden Offscreen Document without manual scrolling, preserving selectable text via custom glyph-outline decoding.
-- **Clean Native Print Engine:** Prepares exact per-page `@media print` layouts for **Studocu** (and as a fallback mode for **Scribd**), eliminating overlays, ads, and blank trailing pages while restoring the original DOM on exit.
-- **Multi-Layer Session & Cookie Reset:** Clears cookies across all cookie stores (including partitioned CHIPS cookies), origin storage (`localStorage`, `IndexedDB`, `CacheStorage`), and active tab `sessionStorage`, then reloads bypassing cache.
-- **Smart 3-Attempt Retry Guard:** Tracks repeated export attempts per document across both platforms and surfaces a one-click **Clear Cookies & Reload** prompt on the third attempt.
+On Studocu (`studocu.com` and `studocu.vn`), it scrolls pages to trigger lazy loading at one of four speeds, isolates the document container with matched `@media print` page sizes, and restores the page DOM once you close the print dialog.
+
+Both sites include a cookie and site-data reset button that clears cookies across all cookie stores (including partitioned CHIPS cookies), wipes `localStorage`, `sessionStorage`, `IndexedDB`, and `CacheStorage`, and reloads the tab bypassing cache. If you try exporting the same document three times, the popup shows a notice with a button to clear cookies and reload immediately.
 
 > [!IMPORTANT]
-> <a id="disclaimer"></a>**Personal & Non-Commercial Notice**
+> <a id="disclaimer"></a>Personal, non-commercial project
 >
-> WrenPdf is an independent personal project built strictly for educational study, Manifest V3 extension engineering research, and personal productivity. **It is not affiliated with Scribd or Studocu and is strictly non-commercial—no monetization, resale, or commercial distribution.** Users are solely responsible for complying with applicable copyright laws and platform terms of service.
+> WrenPdf is a personal project built for learning Chrome Manifest V3 development and personal use. It is not commercial software, is not affiliated with Scribd or Studocu, and is not intended for sale or monetization. You are responsible for respecting copyright and the terms of service of the sites you visit.
 
----
+## Quick start
 
-## Quick Start
+1. Download `WrenPdf-v1.0.0.zip` from [Releases](https://github.com/PhoPhuc/WrenPdf/releases/latest) and extract it, or clone the repo:
+   ```bash
+   git clone https://github.com/PhoPhuc/WrenPdf.git
+   ```
+2. Open `chrome://extensions` in Chrome, Edge, or Brave and turn on Developer mode.
+3. Click Load unpacked and select the `WrenPdf` folder.
+4. Open a document on Scribd or Studocu, then click the WrenPdf icon in your toolbar.
 
-1. Download **`WrenPdf-v1.0.0.zip`** from the **[Latest Release](https://github.com/PhoPhuc/WrenPdf/releases/latest)** and extract the archive (or clone via `git clone https://github.com/PhoPhuc/WrenPdf.git`).
-2. Open `chrome://extensions` in Chrome, Edge, or Brave and enable **Developer mode**.
-3. Click **Load unpacked** and select the extracted `WrenPdf` directory.
-4. Navigate to any document on **Scribd** or **Studocu**, then click the **WrenPdf** icon in your toolbar.
+## What it supports
 
----
-
-## Feature Matrix
-
-| Capability | Studocu (`studocu.com`, `studocu.vn`) | Scribd (`scribd.com` & embeds) |
+| Feature | Studocu (`studocu.com`, `studocu.vn`) | Scribd (`scribd.com` and embeds) |
 | --- | --- | --- |
-| **Background Direct PDF Export** | — | Default mode (no scrolling, multi-doc queue) |
-| **Custom Font & Selectable Text** | Preserved via native text layer | Decoded via glyph outline fingerprints |
-| **Native Print PDF Mode** | Default mode (4 scroll hydration speeds) | Built-in fallback tab |
-| **DOM Restoration After Print** | Automatic + manual button | Automatic + manual button |
-| **Deep Cookie & Storage Reset** | Supported (cache-bypass reload) | Supported (cache-bypass reload + re-detect) |
-| **3-Attempt Retry Prompt** | Supported | Supported |
+| Background PDF download | Not used | Default mode, no scrolling, supports queue |
+| Selectable text | Kept via native text layer | Decoded from custom font outlines when possible |
+| Browser print to PDF | Default mode, 4 scroll speeds | Fallback tab |
+| Restore page after print | Automatic and manual button | Automatic and manual button |
+| Clear cookies and site data | Yes, with cache-bypass reload | Yes, reloads and re-detects frames |
+| 3-attempt retry notice | Yes | Yes |
 
----
-
-## Architecture
-
-WrenPdf separates UI orchestration, background state, and heavy rendering across isolated Manifest V3 contexts so the popup remains responsive and page DOM mutations remain reversible.
+## How it works
 
 ```mermaid
 flowchart LR
@@ -78,74 +70,71 @@ flowchart LR
 ```
 
 <details>
-<summary><strong>Module Breakdown & Project Layout</strong></summary>
+<summary>Files and modules</summary>
 
 <br />
 
-| File | Responsibility |
+| File | Role |
 | --- | --- |
-| `manifest.json` | Manifest V3 declaration, scoped host permissions, and content script matching. |
-| `background.js` | Ephemeral-safe service worker managing Offscreen Document lifecycle, `chrome.storage.session` progress state, downloads, and multi-layer cookie/storage cleanup. |
-| `popup.html` / `popup.css` / `popup.js` | Monochrome 2026 UI using CSS custom properties, GPU-only `transform`/`opacity` transitions, instant `:focus-visible`, `prefers-reduced-motion`, and per-document retry tracking. |
-| `scribd-direct.js` | Content script reading Scribd page manifests, CSRF/document tokens, and declared font stylesheets. |
-| `builder.html` / `builder.css` / `builder.js` | Chrome Offscreen Document rendering pages concurrently and assembling the downloadable PDF blob. |
-| `font-outline-decoder.js` / `glyph-fingerprints.js` | Custom font outline analysis restoring copyable text layers from obfuscated Scribd fonts. |
-| `native-print.js` / `native-print.css` | Studocu lazy-hydration controller and isolated `@media print` engine. |
-| `scribd-print.js` | Fallback native print engine for Scribd viewer frames. |
+| `manifest.json` | Manifest V3 config, host permissions, and content script rules. |
+| `background.js` | Service worker handling the Offscreen Document (`builder.html`), progress state in `chrome.storage.session`, `chrome.downloads`, and cookie/storage cleanup. |
+| `popup.html`, `popup.css`, `popup.js` | Monochrome popup UI, site detection, mode switching, and the 3-attempt retry counter in `chrome.storage.local`. |
+| `scribd-direct.js` | Reads Scribd page manifests, CSRF/document tokens, and font stylesheets. |
+| `builder.html`, `builder.css`, `builder.js` | Hidden Offscreen Document that renders pages concurrently and assembles the PDF blob. |
+| `font-outline-decoder.js`, `glyph-fingerprints.js` | Decodes obfuscated Scribd font outlines back into copyable text. |
+| `native-print.js`, `native-print.css` | Studocu scroll hydration and print isolation styles. |
+| `scribd-print.js` | Fallback print script for Scribd viewer frames. |
 
 </details>
 
-## Permissions Transparency
+## Permissions
 
-WrenPdf requests only the minimum Chrome APIs required for local PDF export and session cleanup—no data ever leaves your browser.
+WrenPdf runs locally and does not send page data anywhere. These permissions are used only for the features listed below:
 
-| Permission | Why It Is Needed |
+| Permission | Purpose |
 | --- | --- |
-| `tabs` & `webNavigation` | Detect active Studocu/Scribd URLs and locate embedded Scribd viewer iframes. |
-| `scripting` & `activeTab` | Inject print stylesheets/scripts on demand and clear active tab `sessionStorage`. |
-| `offscreen` & `downloads` | Assemble Scribd PDFs in a hidden document and save files locally via Chrome's download manager. |
-| `cookies` & `browsingData` | Remove standard + partitioned (CHIPS) cookies and origin storage when you trigger a session reset. |
-| `storage` | Persist background download progress (`storage.session`) and local 3-attempt retry counts (`storage.local`). |
-
----
+| `tabs`, `webNavigation` | Check the active Studocu or Scribd URL and find embedded Scribd viewer frames. |
+| `scripting`, `activeTab` | Inject print scripts/styles on demand and clear `sessionStorage` on the open tab. |
+| `offscreen`, `downloads` | Build Scribd PDFs in an Offscreen Document and trigger the browser Save dialog. |
+| `cookies`, `browsingData` | Remove standard and partitioned (CHIPS) cookies plus origin storage when you click Clear Cookies. |
+| `storage` | Store background download progress (`storage.session`) and per-document retry counts (`storage.local`). |
 
 ## FAQ
 
 <details>
-<summary><strong>How does WrenPdf work as a free Scribd downloader / Scribd to PDF tool?</strong></summary>
+<summary>How do I download a Scribd document to PDF?</summary>
 
-Open any Scribd document (`/doc/`, `/document/`) or embedded preview (`scribd.com/embeds/*/content`), click **WrenPdf**, and run **Direct Download**. Pages are reconstructed locally in the background without scrolling, preserving selectable text where possible. If a document uses an unsupported layout, switch to the **In PDF** fallback tab.
+Open a Scribd document (`/doc/` or `/document/`) or an embedded preview (`scribd.com/embeds/*/content`), click the WrenPdf icon, and click the download button. The extension fetches and renders the pages in the background without scrolling. If direct download does not work on a particular page, switch to the Print PDF tab.
 
 </details>
 
 <details>
-<summary><strong>How do I export Studocu documents to PDF or fix session limits?</strong></summary>
+<summary>How do I export a Studocu document or clear cookies when a page gets stuck?</summary>
 
-Open a Studocu document (`studocu.com` or `studocu.vn`), choose a scroll speed, and click **In PDF**. If pages fail to load or hit a view/session limit, click **Clear Cookies & Reload**—WrenPdf clears Studocu cookies across all stores, wipes origin storage, and reloads bypassing cache. After 3 attempts on the same document, a one-click reset prompt appears automatically.
+Open a document on `studocu.com` or `studocu.vn`, pick a scroll speed, and click In PDF. If pages stop loading or hit a view limit, click Clear Cookies & Reload. WrenPdf removes Studocu cookies across all cookie stores, clears origin storage, and reloads bypassing cache. After three export attempts on the same link, a reminder banner appears at the top of the popup.
 
 </details>
 
----
-
 ## Tiếng Việt
 
-**WrenPdf** là extension trình duyệt mã nguồn mở (Chrome Manifest V3) giúp xuất tài liệu **Scribd** và **Studocu** sang PDF và đặt lại phiên cookie ngay trên máy cá nhân—**chạy hoàn toàn cục bộ (100% local), không gửi dữ liệu ra máy chủ ngoài, không quảng cáo và không thu phí.**
+WrenPdf là tiện ích mở rộng trình duyệt (Chrome Manifest V3) giúp xuất tài liệu trên Scribd và Studocu ra file PDF và xóa cookie phiên truy cập. Mọi thao tác đều chạy trực tiếp trên máy của bạn, không qua máy chủ trung gian, không cần tài khoản và không thu thập dữ liệu.
 
 > [!IMPORTANT]
-> **Tuyên bố dự án cá nhân & phi thương mại**
+> Dự án cá nhân, không nhằm mục đích thương mại
 >
-> WrenPdf được phát triển cho mục đích học tập, nghiên cứu kỹ thuật Chrome Extension Manifest V3 và sử dụng cá nhân. **Dự án hoàn toàn không nhằm mục đích thương mại, không kinh doanh hay liên kết với Scribd hoặc Studocu.** Người dùng tự chịu trách nhiệm tuân thủ điều khoản sử dụng và bản quyền tài liệu.
+> WrenPdf là dự án cá nhân được viết để học tập về Chrome Extension Manifest V3 và phục vụ nhu cầu sử dụng cá nhân. Dự án không thương mại hóa, không thu phí và không liên kết với Scribd hay Studocu. Người dùng tự chịu trách nhiệm tuân thủ điều khoản sử dụng và bản quyền của các trang web mình truy cập.
 
-### Điểm nổi bật
+### Tính năng chính
 
-- **Tải tài liệu Scribd sang PDF (mặc định):** dựng file PDF chạy nền trong Offscreen Document mà không cần cuộn trang, hỗ trợ trang nhúng (`embeds/*/content`), có hàng đợi nhiều tài liệu và giải mã font tùy chỉnh để giữ văn bản bôi đen; đi kèm chế độ **In PDF** dự phòng.
-- **In PDF gốc cho Studocu:** tự cuộn nạp nội dung với 4 mức tốc độ (*Chậm*, *Vừa*, *Nhanh*, *Rất nhanh*), cô lập khung in khớp kích thước từng trang (tránh sinh trang trắng thừa) và khôi phục trang gốc sau khi in.
-- **Xóa cookie & phiên truy cập đa lớp:** xóa cookie trên mọi store (kể cả cookie phân vùng CHIPS), dọn sạch `localStorage`, `sessionStorage`, `IndexedDB`, `CacheStorage` và tải lại trang bỏ qua cache cho cả Studocu lẫn Scribd.
-- **Cảnh báo thông minh sau 3 lần thử:** khi bạn tải cùng một tài liệu từ 3 lần trở lên trên Studocu hoặc Scribd, popup tự động hiển thị thông báo kèm nút **Xóa cookie & tải lại ngay**.
+Trên Scribd (kể cả các khung nhúng `scribd.com/embeds/*/content`), WrenPdf dựng file PDF chạy nền trong Offscreen Document mà không cần cuộn trang, hỗ trợ xếp hàng nhiều tài liệu và giải mã font tùy chỉnh để giữ chữ bôi đen. Nếu cần, bạn vẫn có thể chuyển sang tab In PDF dự phòng.
+
+Trên Studocu (`studocu.com` và `studocu.vn`), tiện ích tự cuộn nạp trang theo 4 mức tốc độ (Chậm, Vừa, Nhanh, Rất nhanh), tách riêng khung tài liệu khớp khổ giấy in và khôi phục lại trang gốc sau khi đóng hộp thoại in.
+
+Cả hai trang đều có nút xóa cookie và tải lại. Nút này xóa cookie trên mọi cookie store (kể cả cookie phân vùng CHIPS), dọn `localStorage`, `sessionStorage`, `IndexedDB`, `CacheStorage` rồi tải lại trang bỏ qua cache. Khi bạn thử tải cùng một tài liệu 3 lần, popup sẽ hiện thông báo nhắc xóa cookie và tải lại ngay.
 
 ### Cài đặt nhanh
 
-1. Tải **`WrenPdf-v1.0.0.zip`** tại **[Bản phát hành mới nhất](https://github.com/PhoPhuc/WrenPdf/releases/latest)** và giải nén (hoặc `git clone https://github.com/PhoPhuc/WrenPdf.git`).
-2. Mở `chrome://extensions` trên Chrome, Edge hoặc Brave và bật **Developer mode** (Chế độ nhà phát triển).
-3. Bấm **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục `WrenPdf`.
-4. Mở tài liệu trên **Scribd** hoặc **Studocu**, sau đó bấm biểu tượng **WrenPdf** trên thanh công cụ để sử dụng.
+1. Tải file `WrenPdf-v1.0.0.zip` ở trang [Releases](https://github.com/PhoPhuc/WrenPdf/releases/latest) rồi giải nén, hoặc chạy `git clone https://github.com/PhoPhuc/WrenPdf.git`.
+2. Mở `chrome://extensions` trên Chrome, Edge hoặc Brave và bật Developer mode.
+3. Bấm Load unpacked rồi chọn thư mục `WrenPdf`.
+4. Mở một tài liệu trên Scribd hoặc Studocu và bấm biểu tượng WrenPdf trên thanh công cụ.
