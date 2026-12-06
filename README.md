@@ -17,6 +17,10 @@
 
 ---
 
+# WrenPdf — Free Scribd Downloader & Studocu PDF Extension
+
+**WrenPdf** is a free, open-source Manifest V3 Chrome extension acting as a **Scribd downloader / Scribd to PDF tool** and **Studocu PDF exporter & cookie reset helper**.
+
 ## English
 
 > [!IMPORTANT]
@@ -155,5 +159,32 @@ WrenPdf/
 ├── icons/                    # Monochrome PNG extension icons (16, 32, 48, 128px)
 └── assets/                   # README monochrome SVG hero banner
 ```
+
+</details>
+
+---
+
+## FAQ & Search Topics / Câu hỏi thường gặp & Từ khóa
+
+<details>
+<summary><strong>FAQ: How to export Scribd & Studocu documents to PDF (EN / VI)</strong></summary>
+
+<br />
+
+- **How does WrenPdf work as a Scribd download tool?**
+  Open any Scribd document (`/doc/`, `/document/`) or embedded preview (`scribd.com/embeds/*/content`), click the **WrenPdf** icon, and choose **Direct Download** to assemble a PDF in the background with selectable text — or use **Print PDF** as a fallback.
+- **How do I export Studocu documents to PDF or reset a session?**
+  Open any Studocu document (`studocu.com`, `studocu.vn`), adjust the scroll speed if needed, and click **In PDF**. If the page fails to load properly or hits a session limit, click **Clear Cookies & Reload** to wipe Studocu cookies and site storage cleanly.
+- **Làm sao tải tài liệu Scribd / Studocu miễn phí sang PDF?**
+  Cài đặt **WrenPdf** (extension miễn phí, mã nguồn mở, không thương mại) theo hướng dẫn phía trên, mở trang tài liệu Scribd hoặc Studocu rồi bấm **Tải toàn bộ trang (PDF)** hoặc **In PDF**. Nếu tải lặp lại 3 lần không thành công, extension sẽ tự nhắc bấm **Xóa cookie & tải lại ngay**.
+
+</details>
+
+<details>
+<summary><strong>Keywords / Từ khóa liên quan</strong></summary>
+
+<br />
+
+`scribd downloader` · `scribd download tool` · `scribd download free` · `scribd to pdf` · `scribd pdf downloader extension` · `scribd preview to pdf` · `studocu free` · `studocu downloader` · `studocu to pdf` · `studocu pdf extension` · `studocu clear cookies` · `tải tài liệu scribd miễn phí` · `tải tài liệu studocu miễn phí` · `xóa cookie studocu` · `chrome extension manifest v3`
 
 </details>
