@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tải và in tài liệu PDF từ Studocu và Scribd.">
+  <title>WrenPdf</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M8 14l2 4 2-3 2 3 2-4"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-row">
+            <h1>WrenPdf</h1>
+            <span class="version">v1.0.0</span>
+          </div>
+          <p id="siteLabel" class="site-label">Đang nhận diện trang…</p>
+        </div>
+      </div>
+      <span id="siteBadge" class="badge badge-neutral">Chờ</span>
+    </header>
+
+    <div id="retryAlert" class="retry-alert" role="alert" hidden>
+      <div class="retry-alert-row">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <p id="retryAlertText" class="retry-alert-text">Bạn đã thử tải tài liệu này 3 lần. Nếu không được, hãy xóa cookie rồi tải lại ngay.</p>
+      </div>
+      <button id="retryClearBtn" class="btn retry-alert-btn" type="button">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        <span>Xóa cookie &amp; tải lại ngay</span>
+      </button>
+    </div>
+
+    <!-- Scribd mode switcher with sliding indicator -->
+    <div id="scribdTabs" class="segmented" data-active="direct" role="tablist" aria-label="Chế độ xuất PDF Scribd" hidden>
+      <span class="seg-indicator" aria-hidden="true"></span>
+      <button id="tabDirect" class="seg-btn active" type="button" role="tab" aria-selected="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Tải trực tiếp</span>
+      </button>
+      <button id="tabPrint" class="seg-btn" type="button" role="tab" aria-selected="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span>In PDF</span>
+      </button>
+    </div>
+
+    <!-- PANEL 1: SCRIBD DIRECT DOWNLOAD -->
+    <section id="directPanel" class="panel" hidden>
+      <p class="hint">Tải PDF chạy nền không cần cuộn trang, giữ văn bản có thể chọn.</p>
+
+      <button id="directDownloadBtn" class="btn btn-primary" type="button">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span id="directDownloadLabel">Tải toàn bộ trang (PDF)</span>
+      </button>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div id="directProgressBar" class="progress-fill"></div>
+        </div>
+        <span id="directProgressText" class="progress-pct">0%</span>
+      </div>
+
+      <div id="directStatus" class="status" role="status" aria-live="polite">
+        Sẵn sàng tải tài liệu Scribd.
+      </div>
+      <div id="directDetails" class="details"></div>
+    </section>
+
+    <!-- PANEL 2: PRINT MODE (STUDOCU + SCRIBD FALLBACK) -->
+    <section id="printPanel" class="panel" hidden>
+      <div class="card">
+        <div class="speed-header">
+          <span class="label">Tốc độ cuộn nạp trang</span>
+          <strong id="speedLabel" class="speed-val">Vừa</strong>
+        </div>
+        <input id="speedRange" class="range" type="range" min="1" max="4" step="1" value="2" aria-label="Tốc độ cuộn nạp trang">
+        <div class="speed-scale">
+          <span>Chậm</span>
+          <span>Rất nhanh</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="printBtn" class="btn btn-primary" type="button" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>In PDF</span>
+        </button>
+
+        <button id="restoreBtn" class="btn btn-ghost" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Khôi phục trang gốc</span>
+        </button>
+      </div>
+
+      <div id="printStatus" class="status" role="status" aria-live="polite">
+        Đang kiểm tra trang…
+      </div>
+    </section>
+
+    <button id="clearBtn" class="btn btn-secondary" type="button" hidden>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="23 4 23 10 17 10"/>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+      <span id="clearBtnLabel">Xóa cookie &amp; tải lại</span>
+    </button>
+
+    <!-- PANEL 3: UNSUPPORTED PAGE -->
+    <section id="emptyPanel" class="panel" hidden>
+      <div class="empty-box">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <p id="emptyMessage">Mở tài liệu trên <strong>Studocu</strong>, <strong>Scribd</strong> hoặc trang nhúng Scribd để bắt đầu.</p>
+      </div>
+    </section>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
