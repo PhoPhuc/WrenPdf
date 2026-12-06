@@ -1,19 +1,17 @@
 <div align="center">
 
-<img src="icons/icon128.png" alt="WrenPdf Logo" width="76" height="76" />
+<img src="assets/banner.svg" alt="WrenPdf Banner" width="100%" />
 
-# WrenPdf
+<br /><br />
 
-**A minimalist Manifest V3 browser extension for exporting PDFs and resetting site sessions on Studocu and Scribd.**
+[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-0a0a0a?style=for-the-badge)](https://github.com/PhoPhuc/WrenPdf/releases/latest)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-171717?style=for-the-badge)](manifest.json)
+[![Browsers](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave-262626?style=for-the-badge)](#installation)
+[![Non-Commercial](https://img.shields.io/badge/Personal%20%26%20Non--Commercial-525252?style=for-the-badge)](#english)
+
 <br />
-<sub>Extension Manifest V3 tối giản hỗ trợ xuất PDF và đặt lại phiên truy cập trên Studocu và Scribd.</sub>
 
-![Manifest V3](https://img.shields.io/badge/Manifest-V3-0a0a0a?style=flat-square)
-![Browsers](https://img.shields.io/badge/Browser-Chrome%20%7C%20Edge%20%7C%20Brave-262626?style=flat-square)
-![Status](https://img.shields.io/badge/Project-Personal%20%26%20Non--Commercial-525252?style=flat-square)
-![Version](https://img.shields.io/badge/Version-1.0.0-e5e5e5?style=flat-square&labelColor=0a0a0a)
-
-**Language / Ngôn ngữ:** &nbsp; [English](#english) &nbsp;|&nbsp; [Tiếng Việt](#tiếng-việt) &nbsp;|&nbsp; [Architecture](#architecture--kiến-trúc) &nbsp;|&nbsp; [Project Structure](#project-structure--cấu-trúc-thư-mục)
+**[Download Latest Release (ZIP)](https://github.com/PhoPhuc/WrenPdf/releases/latest)** &nbsp;&middot;&nbsp; [English](#english) &nbsp;&middot;&nbsp; [Tiếng Việt](#tiếng-việt) &nbsp;&middot;&nbsp; [Architecture](#architecture--kiến-trúc) &nbsp;&middot;&nbsp; [Structure](#project-structure--cấu-trúc-thư-mục)
 
 </div>
 
@@ -24,45 +22,45 @@
 > [!IMPORTANT]
 > **Personal & Non-Commercial Project Disclaimer**
 >
-> **WrenPdf** is an independent personal project built strictly for educational study, browser-extension engineering research (Chrome Manifest V3), and personal utility. **It is NOT intended for commercial use, resale, monetization, or distribution for profit in any form.**
+> **WrenPdf** is an independent personal project created strictly for educational study, Chrome Manifest V3 extension engineering research, and personal utility. **It is NOT intended for commercial use, resale, monetization, or distribution for profit in any form.**
 >
 > Users are solely responsible for complying with the terms of service and copyright laws of any websites they visit.
 
-### Features
+### Platform Capabilities
 
-- **Studocu (`studocu.com`, `studocu.vn`)**
-  - **Clean Native PDF Print:** Isolates document pages, preserves selectable text layers where available, and generates matched per-page `@media print` sizing without blank trailing pages.
-  - **Adjustable Hydration Speed:** 4-step scroll speed control (*Slow*, *Medium*, *Fast*, *Very Fast*) with one-click DOM restoration after printing.
-  - **Deep Session & Cookie Reset:** Clears cookies across all cookie stores (including partitioned CHIPS cookies), wipes origin storage (`localStorage`, `sessionStorage`, `IndexedDB`, `CacheStorage`), and reloads bypassing cache.
-- **Scribd (`scribd.com` & embedded `scribd.com/embeds/*/content`)**
-  - **Direct Background PDF Export (Default):** Reconstructs pages in a hidden Chrome Offscreen Document without scrolling, supports multi-document queues, decodes custom glyph fonts to preserve selectable text, and saves via `chrome.downloads`.
-  - **Native Print Fallback:** Secondary print mode for Scribd viewer frames when direct extraction is unavailable or browser-native printing is preferred.
-  - **Deep Session & Cookie Reset:** Clears Scribd cookies and site data, reloads bypassing cache, and automatically re-detects document frames.
-- **3-Attempt Retry Guard & Monochrome UI**
-  - Tracks export attempts per document URL in `chrome.storage.local` across both platforms. On the 3rd attempt on the same file, displays a high-contrast alert banner with a one-click **Clear Cookies & Reload Now** action and resets the counter upon cleanup.
-  - High-contrast black-and-white interface built with CSS design tokens, GPU-only `transform`/`opacity` motion, instant `:focus-visible` outlines, and `prefers-reduced-motion` support.
-
-### Technical Approach
-
-| Module | Files | Approach |
+| Platform | Export Mode | Key Capabilities |
 | --- | --- | --- |
-| **Extension Manifest** | `manifest.json` | Manifest V3 with scoped `host_permissions` for Studocu and Scribd domains and minimal required APIs (`activeTab`, `browsingData`, `cookies`, `downloads`, `offscreen`, `scripting`, `storage`, `tabs`, `webNavigation`). |
-| **Service Worker** | `background.js` | Manages the Offscreen Document lifecycle (`builder.html`), persists job progress in `chrome.storage.session`, triggers `chrome.downloads`, and executes multi-layer cookie/storage cleanup. |
-| **Scribd Direct Engine** | `scribd-direct.js`, `builder.html`, `builder.css`, `builder.js`, `font-outline-decoder.js`, `glyph-fingerprints.js` | Reads page manifests, CSRF/document tokens, and font stylesheets from Scribd or embedded previews; renders pages concurrently offscreen, decodes custom font outlines back to selectable text, and builds a downloadable PDF blob. |
-| **Native Print Engines** | `native-print.js`, `native-print.css`, `scribd-print.js` | Hydrates lazy-loaded pages at user-selected speed, isolates the document container from page chrome/ads, injects per-size `@page` rules, calls `window.print()`, and restores snapshotted DOM state afterward. |
-| **Multi-Layer Session Reset** | `background.js` (`clearSiteCookies`) | Queries all `chrome.cookies.getAllCookieStores()` including `partitionKey: {}`, removes cookies across `https:`/`http:`, clears origin data via `chrome.browsingData.remove`, clears active tab `sessionStorage`/`localStorage`, and reloads with `{ bypassCache: true }`. |
-| **Popup Controller** | `popup.html`, `popup.css`, `popup.js` | Auto-detects Studocu, official Scribd pages, and third-party embedded Scribd iframes; manages mode switching, live progress polling, and the 3-attempt retry alert. |
+| **Studocu** (`studocu.com`, `studocu.vn`) | **Native Print PDF** | Isolates document pages, preserves selectable text where available, applies exact per-page `@media print` sizing, offers 4 scroll speeds, and restores original DOM cleanly. |
+| **Scribd** (`scribd.com` & embedded `embeds/*/content`) | **Direct Background PDF** *(default)* + **Native Print** *(fallback)* | Builds PDFs offscreen with zero scrolling, supports multi-document queues, decodes custom glyph fonts back to selectable text, and keeps browser print as a fallback. |
+| **Both Platforms** | **Session & Retry Tools** | Multi-layer cookie + site-data reset (`cookies`, `browsingData`, `localStorage`, `sessionStorage`) with cache-bypass reload, plus an automatic **3-attempt retry alert** with one-click reset. |
 
-### Installation (Load Unpacked)
+### Installation
 
-1. Clone this repository or download and extract the ZIP archive:
+1. **Recommended:** Download `WrenPdf-v1.0.0.zip` from **[Releases](https://github.com/PhoPhuc/WrenPdf/releases/latest)** and extract it.
+   <br />*Or clone the repository:*
    ```bash
    git clone https://github.com/PhoPhuc/WrenPdf.git
    ```
-2. Open Chrome, Edge, or Brave and navigate to `chrome://extensions`.
-3. Enable **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the `WrenPdf` folder.
-5. Open a document on **Studocu** or **Scribd**, then click the **WrenPdf** toolbar icon.
+2. Open Chrome, Edge, or Brave and go to `chrome://extensions`.
+3. Turn on **Developer mode** (top-right corner).
+4. Click **Load unpacked** and select the extracted `WrenPdf` folder.
+5. Open a document on **Studocu** or **Scribd** and click the **WrenPdf** toolbar icon.
+
+<details>
+<summary><strong>Technical Approach & Module Breakdown (English)</strong></summary>
+
+<br />
+
+| Module | Files | Technical Solution |
+| --- | --- | --- |
+| **Manifest V3** | `manifest.json` | Scoped `host_permissions` for Studocu/Scribd and minimal permissions (`activeTab`, `browsingData`, `cookies`, `downloads`, `offscreen`, `scripting`, `storage`, `tabs`, `webNavigation`). |
+| **Service Worker** | `background.js` | Orchestrates the Offscreen Document (`builder.html`), persists job state in `chrome.storage.session`, dispatches `chrome.downloads`, and runs multi-layer cookie/storage cleanup. |
+| **Scribd Direct Engine** | `scribd-direct.js`, `builder.html`, `builder.css`, `builder.js`, `font-outline-decoder.js`, `glyph-fingerprints.js` | Extracts the page manifest, CSRF/document token, and font stylesheets from Scribd or third-party embedded previews; renders pages concurrently offscreen, decodes custom font outlines into selectable text, and assembles a PDF blob. |
+| **Native Print Engines** | `native-print.js`, `native-print.css`, `scribd-print.js` | Hydrates lazy-loaded pages at user-selected speed, isolates the document container from page UI/ads, injects matched `@page` rules to prevent blank pages, calls `window.print()`, and restores DOM snapshots. |
+| **Deep Session Reset** | `background.js` (`clearSiteCookies`) | Scans every `chrome.cookies.getAllCookieStores()` including partitioned cookies (`partitionKey: {}`), removes across `https:`/`http:`, clears origin data via `chrome.browsingData.remove`, clears active tab `sessionStorage`/`localStorage`, and reloads with `{ bypassCache: true }`. |
+| **Monochrome Popup UI** | `popup.html`, `popup.css`, `popup.js` | Auto-detects Studocu, Scribd, and embedded Scribd iframes; monochrome CSS token system, GPU-only `transform`/`opacity` animations, instant `:focus-visible`, `prefers-reduced-motion`, and 3-attempt retry guard. |
+
+</details>
 
 ---
 
@@ -75,41 +73,41 @@
 >
 > Người dùng tự chịu trách nhiệm tuân thủ điều khoản sử dụng và quy định bản quyền của các nền tảng liên quan khi sử dụng công cụ này.
 
-### Công dụng
+### Tính năng theo nền tảng
 
-- **Hỗ trợ Studocu (`studocu.com`, `studocu.vn`)**
-  - **In PDF gốc sạch:** tách riêng khung tài liệu, giữ lớp văn bản có thể bôi đen khi khả dụng và thiết lập khổ giấy `@media print` khớp từng trang, hạn chế sinh trang trắng thừa.
-  - **Tùy chỉnh tốc độ cuộn nạp:** 4 mức tốc độ (*Chậm*, *Vừa*, *Nhanh*, *Rất nhanh*) kèm nút khôi phục nguyên trạng trang sau khi in.
-  - **Xóa cookie & phiên truy cập triệt để:** xóa toàn bộ cookie trên mọi store (bao gồm cookie phân vùng CHIPS), dọn sạch `localStorage`, `sessionStorage`, `IndexedDB`, `CacheStorage` và tải lại trang bỏ qua cache.
-- **Hỗ trợ Scribd (`scribd.com` và các khung nhúng `scribd.com/embeds/*/content`)**
-  - **Tải PDF trực tiếp chạy nền (Mặc định):** dựng file PDF trong Chrome Offscreen Document mà không cần cuộn trang, hỗ trợ hàng đợi nhiều tài liệu, giải mã font tùy chỉnh để giữ văn bản chọn được và lưu qua `chrome.downloads`.
-  - **In PDF trình duyệt (Dự phòng):** chế độ in dự phòng cho viewer Scribd khi cần in trực tiếp từ trình duyệt.
-  - **Xóa cookie & phiên truy cập triệt để:** xóa cookie và dữ liệu Scribd, tải lại bỏ qua cache và tự động nhận diện lại khung tài liệu.
-- **Cảnh báo thử lại 3 lần & Giao diện trắng đen 2026**
-  - Tự động đếm số lần bấm tải/in trên cùng một tài liệu (áp dụng cho cả Studocu và Scribd). Khi đạt từ **3 lần** trở lên, hiển thị banner tương phản cao kèm nút **Xóa cookie & tải lại ngay** và tự reset bộ đếm sau khi làm sạch.
-  - Giao diện đơn sắc trắng đen tối giản dùng CSS tokens, hiệu ứng GPU mượt mà (`transform`/`opacity`), vòng focus tức thì và hỗ trợ `prefers-reduced-motion`.
-
-### Hướng giải quyết kỹ thuật
-
-| Thành phần | Tệp nguồn | Cơ chế xử lý |
+| Nền tảng | Chế độ xuất | Khả năng chính |
 | --- | --- | --- |
-| **Manifest V3** | `manifest.json` | Khai báo quyền tối thiểu (`activeTab`, `browsingData`, `cookies`, `downloads`, `offscreen`, `scripting`, `storage`, `tabs`, `webNavigation`) và giới hạn `host_permissions` cho Studocu và Scribd. |
-| **Service Worker** | `background.js` | Quản lý vòng đời Offscreen Document (`builder.html`), lưu trạng thái tiến trình vào `chrome.storage.session`, xử lý tải tệp qua `chrome.downloads` và thực thi xóa cookie/dữ liệu đa lớp. |
-| **Bộ dựng PDF Scribd** | `scribd-direct.js`, `builder.html`, `builder.css`, `builder.js`, `font-outline-decoder.js`, `glyph-fingerprints.js` | Đọc danh sách trang, CSRF/document token và stylesheet font từ trang Scribd hoặc iframe nhúng; dựng trang song song chạy nền, giải mã đường nét glyph font tùy chỉnh về văn bản chọn được và xuất thành tệp PDF. |
-| **Engine In PDF gốc** | `native-print.js`, `native-print.css`, `scribd-print.js` | Cuộn nạp nội dung lazy-load theo tốc độ đã chọn, cô lập container tài liệu khỏi quảng cáo/thanh công cụ, chèn quy tắc `@page` khớp kích thước và hoàn nguyên DOM sau khi in. |
-| **Xóa cookie & dữ liệu đa lớp** | `background.js` (`clearSiteCookies`) | Quét toàn bộ `chrome.cookies.getAllCookieStores()` gồm cả `partitionKey: {}`, thử xóa theo cả `https:`/`http:`, xóa dữ liệu origin bằng `chrome.browsingData.remove`, dọn `sessionStorage`/`localStorage` trên tab đang mở và gọi `chrome.tabs.reload(tabId, { bypassCache: true })`. |
-| **Điều phối Popup** | `popup.html`, `popup.css`, `popup.js` | Tự nhận diện Studocu, Scribd chính thức và iframe Scribd nhúng; điều phối chuyển tab chế độ, cập nhật tiến trình trực tiếp và cảnh báo 3 lần. |
+| **Studocu** (`studocu.com`, `studocu.vn`) | **In PDF gốc** | Tách khung tài liệu sạch, giữ lớp chữ chọn được khi khả dụng, khớp khổ `@media print` từng trang, 4 mức tốc độ cuộn nạp và khôi phục nguyên trạng trang sau khi in. |
+| **Scribd** (`scribd.com` & khung nhúng `embeds/*/content`) | **Tải PDF trực tiếp** *(mặc định)* + **In PDF** *(dự phòng)* | Dựng PDF chạy nền trong Offscreen Document không cần cuộn, hỗ trợ hàng đợi nhiều tài liệu, giải mã font tùy chỉnh để giữ chữ bôi đen, kèm chế độ in trình duyệt dự phòng. |
+| **Cả hai nền tảng** | **Đặt lại phiên & Cảnh báo 3 lần** | Xóa cookie đa lớp + dữ liệu trang (`cookies`, `browsingData`, `localStorage`, `sessionStorage`) và tải lại bỏ qua cache; tự động hiện cảnh báo + nút xóa ngay khi thử tải cùng 1 file từ **3 lần** trở lên. |
 
-### Hướng dẫn cài đặt (Load Unpacked)
+### Hướng dẫn cài đặt
 
-1. Tải mã nguồn về máy (`git clone` hoặc tải file ZIP rồi giải nén):
+1. **Khuyên dùng:** Tải file `WrenPdf-v1.0.0.zip` tại mục **[Releases](https://github.com/PhoPhuc/WrenPdf/releases/latest)** rồi giải nén.
+   <br />*Hoặc clone trực tiếp từ Git:*
    ```bash
    git clone https://github.com/PhoPhuc/WrenPdf.git
    ```
-2. Mở trình duyệt Chrome, Edge hoặc Brave và truy cập `chrome://extensions`.
+2. Mở Chrome, Edge hoặc Brave và truy cập `chrome://extensions`.
 3. Bật **Developer mode** (Chế độ nhà phát triển) ở góc trên bên phải.
-4. Bấm **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục `WrenPdf`.
+4. Bấm **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục `WrenPdf` vừa giải nén.
 5. Mở một tài liệu trên **Studocu** hoặc **Scribd**, sau đó bấm vào biểu tượng **WrenPdf** trên thanh công cụ.
+
+<details>
+<summary><strong>Hướng giải quyết kỹ thuật chi tiết (Tiếng Việt)</strong></summary>
+
+<br />
+
+| Thành phần | Tệp nguồn | Cơ chế xử lý |
+| --- | --- | --- |
+| **Manifest V3** | `manifest.json` | Giới hạn `host_permissions` cho Studocu/Scribd và chỉ khai báo các quyền cần thiết (`activeTab`, `browsingData`, `cookies`, `downloads`, `offscreen`, `scripting`, `storage`, `tabs`, `webNavigation`). |
+| **Service Worker** | `background.js` | Điều phối vòng đời Offscreen Document (`builder.html`), lưu tiến trình vào `chrome.storage.session`, tải tệp qua `chrome.downloads` và chạy cơ chế xóa cookie/dữ liệu đa lớp. |
+| **Bộ dựng PDF Scribd** | `scribd-direct.js`, `builder.html`, `builder.css`, `builder.js`, `font-outline-decoder.js`, `glyph-fingerprints.js` | Đọc danh sách trang, CSRF/document token và stylesheet font từ trang Scribd hoặc iframe nhúng; dựng trang song song chạy nền, giải mã đường nét glyph font tùy chỉnh về văn bản chọn được và ghép thành tệp PDF. |
+| **Engine In PDF gốc** | `native-print.js`, `native-print.css`, `scribd-print.js` | Cuộn nạp nội dung lazy-load theo tốc độ đã chọn, cô lập container tài liệu khỏi quảng cáo/UI, chèn quy tắc `@page` khớp kích thước tránh trang trắng thừa, gọi `window.print()` và hoàn nguyên DOM gốc. |
+| **Xóa cookie & phiên đa lớp** | `background.js` (`clearSiteCookies`) | Quét toàn bộ `chrome.cookies.getAllCookieStores()` gồm cả cookie phân vùng (`partitionKey: {}`), xóa theo cả `https:`/`http:`, dọn dữ liệu origin bằng `chrome.browsingData.remove`, xóa `sessionStorage`/`localStorage` trên tab đang mở và tải lại với `{ bypassCache: true }`. |
+| **Giao diện Popup trắng đen** | `popup.html`, `popup.css`, `popup.js` | Tự nhận diện Studocu, Scribd và iframe Scribd nhúng; hệ thống CSS token trắng đen 2026, animation GPU `transform`/`opacity`, hỗ trợ `prefers-reduced-motion` và bộ đếm cảnh báo 3 lần. |
+
+</details>
 
 ---
 
@@ -135,6 +133,9 @@ flowchart LR
 
 ## Project Structure / Cấu trúc thư mục
 
+<details>
+<summary><strong>View file tree / Xem cây thư mục</strong></summary>
+
 ```text
 WrenPdf/
 ├── manifest.json             # Chrome Extension Manifest V3 configuration
@@ -151,5 +152,8 @@ WrenPdf/
 ├── builder.js                # Concurrent page renderer & PDF builder
 ├── font-outline-decoder.js   # Custom Scribd font outline decoder
 ├── glyph-fingerprints.js     # Glyph fingerprint lookup table
-└── icons/                    # Monochrome PNG extension icons (16, 32, 48, 128px)
+├── icons/                    # Monochrome PNG extension icons (16, 32, 48, 128px)
+└── assets/                   # README monochrome SVG hero banner
 ```
+
+</details>
